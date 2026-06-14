@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import type { LogEntry } from '@/types/game'
+import type { LogEntry, RegionType } from '@/types/game'
+import { regionConfigs } from '@/data/events'
 
 interface Props {
   logs: LogEntry[]
@@ -9,6 +10,16 @@ interface Props {
 const props = defineProps<Props>()
 
 const logContainer = ref<HTMLElement | null>(null)
+
+function getRegionIcon(region?: RegionType): string {
+  if (!region) return ''
+  return regionConfigs[region]?.icon || ''
+}
+
+function getRegionName(region?: RegionType): string {
+  if (!region) return ''
+  return regionConfigs[region]?.name || ''
+}
 
 function getLogColor(type: LogEntry['type']): string {
   switch (type) {
@@ -20,6 +31,8 @@ function getLogColor(type: LogEntry['type']): string {
       return 'text-purple-400'
     case 'event':
       return 'text-yellow-400'
+    case 'region':
+      return 'text-cyan-400'
     default:
       return 'text-gray-300'
   }
@@ -35,6 +48,8 @@ function getLogIcon(type: LogEntry['type']): string {
       return '📢'
     case 'event':
       return '🎲'
+    case 'region':
+      return '🗺️'
     default:
       return '▶️'
   }
@@ -68,7 +83,14 @@ watch(
         :class="[getLogColor(log.type), 'animate-slide-up text-sm leading-relaxed flex items-start gap-2']"
       >
         <span class="flex-shrink-0">{{ getLogIcon(log.type) }}</span>
-        <span>{{ log.text }}</span>
+        <div class="flex-1">
+          <div v-if="log.region && log.type !== 'region'" class="flex items-center gap-1 mb-0.5">
+            <span class="text-[10px] text-gray-500">
+              {{ getRegionIcon(log.region) }} {{ getRegionName(log.region) }}
+            </span>
+          </div>
+          <span>{{ log.text }}</span>
+        </div>
       </div>
       <div v-if="logs.length === 0" class="text-gray-500 text-sm text-center py-8">
         暂无日志...
